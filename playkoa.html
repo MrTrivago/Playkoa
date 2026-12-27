@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Playkoa – gaming sites in one place</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐨</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f2efff;--card:#fff;--ink:#1c1547;--muted:#5b5585;--line:#d8d1f7;--pop:#ff9d2e}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#110b2e;--card:#1f1752;--ink:#f5f2ff;--muted:#bab2e6;--line:#382d7c}}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{min-height:100vh;color:var(--ink);font:400 16px/1.5 Figtree,system-ui,sans-serif;background:radial-gradient(900px 600px at 0 40%,#7b4dff2e,transparent),radial-gradient(900px 600px at 100% 80%,#ff5fa826,transparent),var(--bg) fixed}
+header{position:relative;overflow:hidden;text-align:center;padding:76px 20px;color:#fff;background:radial-gradient(circle,#ffffff40 1.5px,transparent 2px) 0 0/28px 28px,linear-gradient(120deg,#170a4f,#5b2bd6,#d6468f,#5b2bd6,#170a4f) 0 0/300% 100%;animation:sky 18s ease infinite}
+@keyframes sky{50%{background-position:0 0,100% 0}}
+h1{position:relative;font:800 clamp(3.2rem,12vw,7.5rem)/1.1 "Bricolage Grotesque",system-ui,sans-serif;letter-spacing:-.03em;color:transparent;background:linear-gradient(90deg,#fff3a6,#ffab3d,#ff7ac0,#8ee8ff,#fff3a6) 0 0/200% 100%;-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 5px 0 #14063f);animation:shine 7s linear infinite}
+@keyframes shine{to{background-position:200% 0}}
+header p{position:relative;font-size:1.2rem;margin-top:10px}
+header i{position:absolute;font-style:normal;font-size:2.6rem;opacity:.55;animation:bob 4s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-20px) rotate(16deg)}}
+#tools{position:sticky;top:0;z-index:10;padding:12px 16px;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 8px 24px #1c0a5c22}
+.search{display:block;width:min(660px,100%);margin:0 auto 10px;padding:13px 24px;font:600 1.05rem Figtree,system-ui,sans-serif;color:var(--ink);background:var(--card);border:3px solid var(--pop);border-radius:40px;outline:none}
+.search:focus{box-shadow:0 0 0 5px #ff9d2e55}
+nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+button{font:600 .9rem Figtree,system-ui,sans-serif;cursor:pointer;white-space:nowrap;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:30px;padding:6px 15px}
+button[aria-pressed=true]{background:linear-gradient(90deg,#ffc14d,#ff7a59);border-color:transparent;color:#1c1547}
+@media (max-width:700px){nav{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;padding:4px}}
+a:focus-visible,button:focus-visible{outline:3px solid var(--pop);outline-offset:2px}
+main{max-width:1280px;margin:auto;padding:20px}
+#note{background:#ffe7c2;color:#3a2300;border-radius:14px;padding:14px 18px;margin-bottom:14px;text-align:center;font-weight:600}
+#count{text-align:center;color:var(--muted)}
+h3{font:800 1.8rem/1.2 "Bricolage Grotesque",system-ui,sans-serif;margin:34px 0 16px;padding-left:12px;border-left:8px solid var(--pop);border-radius:4px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px}
+.card{display:block;overflow:hidden;text-decoration:none;color:inherit;background:var(--card);border:2px solid var(--line);border-radius:18px;box-shadow:0 6px 16px #2a127820;transition:transform .15s,box-shadow .2s,border-color .2s}
+.card:hover{transform:perspective(700px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-7px);border-color:var(--pop);box-shadow:0 22px 40px #5b2bd666}
+.bar{display:flex;gap:6px;align-items:center;padding:8px 12px;background:#2a1e63;color:#ddd6ff;font-size:.78rem}
+.bar i{flex:none;width:9px;height:9px;border-radius:50%;background:#ff6b6b}
+.bar i:nth-child(2){background:#ffd23f}.bar i:nth-child(3){background:#4ade80}
+.bar span{margin-left:6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.shot{position:relative;aspect-ratio:16/10;overflow:hidden;display:grid;place-items:center;background:linear-gradient(135deg,hsl(var(--h) 70% 55%),hsl(calc(var(--h) + 60) 75% 32%))}
+.shot::before{content:"🎮";position:absolute;font-size:2.6rem}
+.big{position:relative;width:88px;height:88px;padding:12px;object-fit:contain;background:#fff;border-radius:22px;box-shadow:0 10px 26px #0006}
+.screen{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;opacity:0;transition:opacity .5s,transform .4s}
+.screen.ok{opacity:1}
+.card:hover .screen{transform:scale(1.07)}
+.row{display:flex;align-items:center;gap:10px;padding:12px 14px 4px}
+.row img{width:30px;height:30px;padding:2px;background:#fff;border-radius:8px}
+h2{font:800 1.25rem/1.2 "Bricolage Grotesque",system-ui,sans-serif}
+.card p{padding:0 14px 16px;color:var(--muted)}
+#empty{text-align:center;padding:60px 0;font-size:1.2rem}
+footer{text-align:center;color:var(--muted);font-size:.9rem;padding:30px 20px 46px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.card:hover{transform:none}}
+.koala{position:relative;font-size:clamp(3rem,9vw,5rem);line-height:1;animation:bob 3s ease-in-out infinite alternate}
+#controls{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:900px;margin:0 auto 10px}
+#controls .search{flex:1 1 240px;width:auto;margin:0}
+select{font:600 .9rem Figtree,system-ui,sans-serif;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:30px;padding:6px 12px}
+</style>
+</head>
+<body>
+<header id="hero">
+  <div aria-hidden="true"><i style="left:6%;top:14%">🎮</i><i style="left:17%;top:68%">👾</i><i style="left:3%;top:52%">🎲</i><i style="right:7%;top:16%">🕹️</i><i style="right:18%;top:70%">🏎️</i><i style="right:3%;top:52%">🚀</i></div>
+  <div class="koala" aria-hidden="true">🐨</div>
+  <h1 translate="no">Playkoa</h1>
+  <p id="tag"></p>
+</header>
+<div id="tools">
+  <div id="controls">
+    <input class="search" id="q" type="search" autocomplete="off">
+    <button type="button" id="rnd"></button>
+    <select id="lang" aria-label="Language" translate="no"><option value="en">English</option><option value="fi">Suomi</option></select>
+  </div>
+  <nav id="cats" aria-label="Categories"></nav>
+</div>
+<main>
+  <p id="note" hidden>Sivustojen kuvat eivät lataudu tässä näkymässä. Lataa tiedosto ja avaa se selaimessa (esim. Chrome tai Edge), kun olet netissä.</p>
+  <p id="count" aria-live="polite"></p>
+  <div id="grid"></div>
+  <p id="empty" hidden>Haulla ei löytynyt yhtään sivustoa. Kokeile lyhyempää tai toista sanaa.</p>
+</main>
+<footer id="foot"></footer>
+<script>
+const DATA = {
+"Isot pelisivut":`Poki|poki.com|Tuhansia ilmaisia pikapelejä
+CrazyGames|www.crazygames.com|Suosittuja selainpelejä
+Playhop|playhop.com|Tuhansittain selainpelejä
+FRVR|frvr.com|Paljon pikkupelejä
+Y8|www.y8.com|Valtava pelikokoelma
+Friv|www.friv.com|Yksinkertaisia minipelejä
+Kizi|kizi.com|Helppoja pikkupelejä
+SilverGames|www.silvergames.com|Monipuolisia selainpelejä
+Agame|www.agame.com|Ilmaisia minipelejä
+GamesGames|www.gamesgames.com|Rentoja minipelejä
+GamePix|www.gamepix.com|HTML5-pelejä
+Lagged|lagged.com|Pikapelejä puhelimelle ja koneelle
+Gogy|gogy.com|Suuri kokoelma minipelejä
+Gameflare|www.gameflare.com|Ilmaisia 2D- ja 3D-pelejä
+Miniplay|www.miniplay.com|Paljon pelejä ja moninpelejä
+MiniGames|www.minigames.com|Minipelejä joka makuun
+Playgama|playgama.com|Paljon HTML5-pelejä
+Sonsaur|sonsaur.com|Tuhansia selainpelejä
+Kiz10|kiz10.com|Toiminta- ja ajopelejä
+Snokido|www.snokido.com|Pelejä yhdelle ja kahdelle
+OnlineGames.io|www.onlinegames.io|3D- ja .io-pelejä
+PacoGames|www.pacogames.com|3D-toimintapelejä
+TwoPlayerGames|www.twoplayergames.org|Kahden pelaajan pelejä
+Girls Go Games|www.girlsgogames.com|Pukeutumis- ja hoivapelejä
+IOGames.space|iogames.space|.io-pelien kokoelma
+Foony|foony.com|Moninpelejä kavereille
+Gamezop|www.gamezop.com|Pikapelejä
+FlyOrDie|www.flyordie.com|Lauta- ja moninpelejä
+PlayOK|www.playok.com|Lauta- ja korttipelejä`,
+"Selainpelit":`Kongregate|www.kongregate.com|Selain- ja mobiilipelejä
+Armor Games|armorgames.com|Seikkailu- ja strategiapelejä
+Addicting Games|www.addictinggames.com|Klassisia nettipelejä
+Coolmath Games|www.coolmathgames.com|Logiikka- ja ajattelupelit
+Arkadium|www.arkadium.com|Kortti- ja pulmapelit
+Pogo|www.pogo.com|Lauta- ja korttipelejä
+Gameforge|gameforge.com|Selain- ja verkkopelejä
+Forge of Empires|www.forgeofempires.com|Rakenna oma imperiumi
+Elvenar|elvenar.com|Fantasiakaupungin rakentelu
+Travian|www.travian.com|Kylä- ja sotastrategia
+Tribal Wars|www.tribalwars.net|Keskiaikainen strategia`,
+"Lasten pelit":`ABCya|www.abcya.com|Oppimispelejä lapsille
+PBS Kids|pbskids.org/games|Lastenpelejä englanniksi
+Math Playground|www.mathplayground.com|Matikkapelejä
+Toy Theater|toytheater.com|Opettavaisia pelejä`,
+"Moninpelit":`Slither.io|slither.io|Kasvata käärmettä
+Agar.io|agar.io|Syö ja kasva
+Paper.io|paper-io.com|Valtaa aluetta
+Hole.io|hole-io.com|Nielaise kaupunki
+Diep.io|diep.io|Tankkitaistelu
+Krunker|krunker.io|Räiskintäpeli
+Shell Shockers|shellshock.io|Kananmunaräiskintä
+ZombsRoyale|zombsroyale.io|Battle royale
+Smash Karts|smashkarts.io|Kartingtaistelu
+Bonk.io|bonk.io|Tönäise muut ulos
+MooMoo.io|moomoo.io|Selviytymispeli
+Skribbl.io|skribbl.io|Piirrä ja arvaa
+Gartic Phone|garticphone.com|Rikkinäinen puhelin piirtäen
+Codenames|codenames.game|Sanavihjepeli joukkueille
+Kahoot!|kahoot.com|Tietovisat porukalla`,
+"Pulmat ja tieto":`Sanuli|sanuli.fi|Suomenkielinen sanapeli
+Wordle|www.nytimes.com/games/wordle|Päivän sana englanniksi
+Quordle|www.merriam-webster.com/games/quordle|Neljä sanaa kerralla
+2048|play2048.co|Yhdistä numerolaatat
+Sudoku.com|sudoku.com|Sudokuja
+Little Alchemy 2|littlealchemy2.com|Yhdistele aineita
+Neal.fun|neal.fun|Hauskoja kokeiluja
+Infinite Craft|neal.fun/infinite-craft|Yhdistele ja keksi uutta
+GeoGuessr|www.geoguessr.com|Arvaa sijainti
+Jigsaw Explorer|www.jigsawexplorer.com|Palapelejä
+Sporcle|www.sporcle.com|Tietovisoja
+Human Benchmark|humanbenchmark.com|Testaa reaktiosi
+TypeRacer|play.typeracer.com|Kirjoituskilpailu
+Nitro Type|www.nitrotype.com|Näppäilykisa`,
+"Lauta ja kortit":`Lichess|lichess.org|Ilmainen shakki
+Chess.com|www.chess.com|Shakki
+Board Game Arena|boardgamearena.com|Satoja lautapelejä
+Tabletopia|tabletopia.com|Lautapelejä verkossa
+Colonist|colonist.io|Catan-tyylinen peli
+Solitaired|solitaired.com|Pasianssit
+PlayingCards.io|playingcards.io|Korttipelit kavereille
+Trickster Cards|www.trickstercards.com|Korttimoninpelit
+Pokémon Showdown|play.pokemonshowdown.com|Pokémon-taistelut`,
+"Suositut pelit":`Roblox|www.roblox.com|Pelaajien tekemiä pelejä
+Minecraft|www.minecraft.net|Rakentelu ja seikkailu
+Fortnite|www.fortnite.com|Battle royale
+Rocket League|www.rocketleague.com|Jalkapalloa autoilla
+League of Legends|www.leagueoflegends.com|Joukkuetaistelu
+VALORANT|playvalorant.com|Taktinen räiskintä
+Counter-Strike 2|www.counter-strike.net|Taktinen räiskintä
+Dota 2|www.dota2.com|Joukkuetaistelu
+Overwatch|overwatch.blizzard.com|Sankariräiskintä
+Apex Legends|www.ea.com/games/apex-legends|Battle royale
+Among Us|www.innersloth.com|Paljasta huijari
+Genshin Impact|genshin.hoyoverse.com|Seikkailuroolipeli
+Warframe|www.warframe.com|Scifitoimintapeli
+War Thunder|warthunder.com|Sotakoneiden taistelut
+World of Tanks|worldoftanks.eu|Tankkitaistelut
+RuneScape|www.runescape.com|Verkkoroolipeli
+Hearthstone|hearthstone.blizzard.com|Keräilykorttipeli
+Habbo|www.habbo.fi|Virtuaalihotelli
+Brawl Stars|supercell.com/en/games/brawlstars|Nopeat mobiilitaistelut
+Supercell|supercell.com|Suomalainen pelistudio
+Rovio|www.rovio.com|Angry Birdsin tekijä
+Miniclip|www.miniclip.com|Mobiilipelien tekijä`,
+"Kaupat ja pilvi":`Steam|store.steampowered.com|PC-pelikauppa
+Epic Games Store|store.epicgames.com|PC-pelikauppa
+GOG|www.gog.com|Pelejä ilman kopiosuojaa
+itch.io|itch.io|Indiepelejä
+Game Jolt|gamejolt.com|Indiepelit ja yhteisö
+Humble Bundle|www.humblebundle.com|Pelipaketteja
+Green Man Gaming|www.greenmangaming.com|Pelikauppa
+Fanatical|www.fanatical.com|Pelitarjouksia
+PlayStation|www.playstation.com|Konsolipelit
+Xbox|www.xbox.com|Konsolipelit
+Nintendo|www.nintendo.com|Switch-pelit
+Ubisoft Store|store.ubisoft.com|Ubisoftin pelit
+EA|www.ea.com|EA:n pelit
+Battle.net|www.blizzard.com|Blizzardin pelit
+Riot Games|www.riotgames.com|LoLin ja VALORANTin tekijä
+Google Play|play.google.com/store/games|Android-pelit
+Apple Arcade|www.apple.com/apple-arcade|Applen pelipalvelu
+GeForce NOW|play.geforcenow.com|Pilvipelaaminen
+Xbox Cloud Gaming|www.xbox.com/play|Pilvipelaaminen
+MS-DOS Classics|archive.org/details/softwarelibrary_msdos_games|Vanhoja pelejä selaimessa`,
+"Uutiset ja videot":`Pelit|www.pelit.fi|Suomalainen pelimedia
+KonsoliFIN|www.konsolifin.net|Suomalaiset peliuutiset
+V2.fi|www.v2.fi|Peli- ja viihdeuutiset
+IGN|www.ign.com|Arvostelut ja uutiset
+GameSpot|www.gamespot.com|Arvostelut ja uutiset
+PC Gamer|www.pcgamer.com|PC-pelien uutiset
+Metacritic|www.metacritic.com/game|Arvosanat koottuna
+HowLongToBeat|howlongtobeat.com|Pelien läpäisyajat
+Twitch|www.twitch.tv|Pelistriimit
+YouTube Gaming|www.youtube.com/gaming|Pelivideot`
+};
+
+const EN = Object.fromEntries(`Poki|Thousands of free quick games
+CrazyGames|Popular browser games
+Playhop|Thousands of browser games
+FRVR|Lots of casual games
+Y8|Huge game collection
+Friv|Simple mini games
+Kizi|Easy little games
+SilverGames|Varied browser games
+Agame|Free mini games
+GamesGames|Relaxing mini games
+GamePix|HTML5 games
+Lagged|Quick games for phone and PC
+Gogy|Big mini game collection
+Gameflare|Free 2D and 3D games
+Miniplay|Lots of games, also multiplayer
+MiniGames|Mini games for every taste
+Playgama|Lots of HTML5 games
+Sonsaur|Thousands of browser games
+Kiz10|Action and driving games
+Snokido|Games for one or two
+OnlineGames.io|3D and .io games
+PacoGames|3D action games
+TwoPlayerGames|Two-player games
+Girls Go Games|Dress-up and care games
+IOGames.space|.io game collection
+Foony|Multiplayer games with friends
+Gamezop|Quick games
+FlyOrDie|Board and multiplayer games
+PlayOK|Board and card games
+Kongregate|Browser and mobile games
+Armor Games|Adventure and strategy games
+Addicting Games|Classic online games
+Coolmath Games|Logic and thinking games
+Arkadium|Card and puzzle games
+Pogo|Board and card games
+Gameforge|Browser and online games
+Forge of Empires|Build your own empire
+Elvenar|Build a fantasy city
+Travian|Village and war strategy
+Tribal Wars|Medieval strategy
+ABCya|Learning games for kids
+PBS Kids|Games for children
+Math Playground|Math games
+Toy Theater|Educational games
+Slither.io|Grow your snake
+Agar.io|Eat and grow
+Paper.io|Conquer territory
+Hole.io|Swallow the city
+Diep.io|Tank battle
+Krunker|Shooter game
+Shell Shockers|Egg shooter
+ZombsRoyale|Battle royale
+Smash Karts|Kart battle
+Bonk.io|Knock the others out
+MooMoo.io|Survival game
+Skribbl.io|Draw and guess
+Gartic Phone|Telephone game with drawings
+Codenames|Word clues for teams
+Kahoot!|Group quizzes
+Sanuli|Finnish word game
+Wordle|Daily word puzzle
+Quordle|Four words at once
+2048|Combine number tiles
+Sudoku.com|Sudoku puzzles
+Little Alchemy 2|Combine elements
+Neal.fun|Fun experiments
+Infinite Craft|Combine and discover
+GeoGuessr|Guess the location
+Jigsaw Explorer|Jigsaw puzzles
+Sporcle|Quizzes
+Human Benchmark|Test your reactions
+TypeRacer|Typing race
+Nitro Type|Typing competition
+Lichess|Free chess
+Chess.com|Chess
+Board Game Arena|Hundreds of board games
+Tabletopia|Board games online
+Colonist|Catan-style game
+Solitaired|Solitaire games
+PlayingCards.io|Card games with friends
+Trickster Cards|Multiplayer card games
+Pokémon Showdown|Pokémon battles
+Roblox|Player-made games
+Minecraft|Building and adventure
+Fortnite|Battle royale
+Rocket League|Football with cars
+League of Legends|Team battles
+VALORANT|Tactical shooter
+Counter-Strike 2|Tactical shooter
+Dota 2|Team battles
+Overwatch|Hero shooter
+Apex Legends|Battle royale
+Among Us|Find the impostor
+Genshin Impact|Adventure role-playing
+Warframe|Sci-fi action
+War Thunder|Military vehicle combat
+World of Tanks|Tank battles
+RuneScape|Online role-playing
+Hearthstone|Collectible card game
+Habbo|Virtual hotel
+Brawl Stars|Fast mobile battles
+Supercell|Finnish game studio
+Rovio|Maker of Angry Birds
+Miniclip|Mobile game maker
+Steam|PC game store
+Epic Games Store|PC game store
+GOG|DRM-free games
+itch.io|Indie games
+Game Jolt|Indie games and community
+Humble Bundle|Game bundles
+Green Man Gaming|Game store
+Fanatical|Game deals
+PlayStation|Console games
+Xbox|Console games
+Nintendo|Switch games
+Ubisoft Store|Ubisoft games
+EA|EA games
+Battle.net|Blizzard games
+Riot Games|Maker of LoL and VALORANT
+Google Play|Android games
+Apple Arcade|Apple’s game service
+GeForce NOW|Cloud gaming
+Xbox Cloud Gaming|Cloud gaming
+MS-DOS Classics|Old games in your browser
+Pelit|Finnish gaming media
+KonsoliFIN|Finnish gaming news
+V2.fi|Gaming and entertainment news
+IGN|Reviews and news
+GameSpot|Reviews and news
+PC Gamer|PC gaming news
+Metacritic|Review scores in one place
+HowLongToBeat|How long games take to finish
+Twitch|Game live streams
+YouTube Gaming|Gaming videos`.split('\n').map(l => l.split('|')));
+const CATS = {'Kaikki':'All','Isot pelisivut':'Big game sites','Selainpelit':'Browser games','Lasten pelit':'For kids','Moninpelit':'Multiplayer','Pulmat ja tieto':'Puzzles & trivia','Lauta ja kortit':'Board & cards','Suositut pelit':'Popular games','Kaupat ja pilvi':'Stores & cloud','Uutiset ja videot':'News & videos'};
+const UI = {
+  en: { title: 'Playkoa – gaming sites in one place', tag: '{n} gaming sites in one place. Find your next game!', ph: 'Search, e.g. Playhop or chess', search: 'Search gaming sites', rnd: '🎲 Surprise me', note: 'Website pictures don’t load in this view. Download the file and open it in a browser (such as Chrome or Edge) while online.', show: 'Showing', one: 'site', many: 'sites', empty: 'No sites found. Try a shorter or different word.', foot: 'Links open in a new tab. Screenshots: WordPress mShots, icons: Google. Check the age rating before you play.' },
+  fi: { title: 'Playkoa – pelisivustot yhdessä paikassa', tag: '{n} pelialan sivustoa yhdessä paikassa. Löydä seuraava pelisi!', ph: 'Hae, esim. Playhop tai shakki', search: 'Hae pelisivustoa', rnd: '🎲 Yllätä minut', note: 'Sivustojen kuvat eivät lataudu tässä näkymässä. Lataa tiedosto ja avaa se selaimessa (esim. Chrome tai Edge), kun olet netissä.', show: 'Näytetään', one: 'sivusto', many: 'sivustoa', empty: 'Haulla ei löytynyt yhtään sivustoa. Kokeile lyhyempää tai toista sanaa.', foot: 'Linkit avautuvat uuteen välilehteen. Kuvakaappaukset: WordPress mShots, kuvakkeet: Google. Tarkista pelin ikäraja ennen pelaamista.' }
+};
+const $ = id => document.getElementById(id);
+const clean = s => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
+const sites = [], heads = [];
+let current = 'Kaikki', loaded = false, lang = 'en';
+
+for (const [cat, list] of Object.entries(DATA)) {
+  const sec = document.createElement('section');
+  sec.innerHTML = '<h3></h3><div class="cards"></div>';
+  heads.push({ sec, h: sec.querySelector('h3'), cat });
+  $('grid').append(sec);
+  for (const line of list.split('\n')) {
+    const [name, path, fi] = line.split('|');
+    const en = EN[name];
+    const url = 'https://' + path;
+    const host = path.split('/')[0].replace('www.', '');
+    const icon = 'https://www.google.com/s2/favicons?sz=128&domain=' + host;
+    const el = document.createElement('a');
+    el.className = 'card';
+    el.href = url;
+    el.target = '_blank';
+    el.rel = 'noopener noreferrer';
+    el.innerHTML = `<div class="bar"><i></i><i></i><i></i><span translate="no">${host}</span></div>
+      <div class="shot" style="--h:${(sites.length * 47) % 360}"><img class="big" src="${icon}" alt="" loading="lazy"></div>
+      <div class="row"><img src="${icon}" alt="" loading="lazy"><h2 translate="no">${name}</h2></div><p></p>`;
+    el.querySelectorAll('img').forEach(i => { i.onload = () => loaded = true; i.onerror = () => i.remove(); });
+
+    // Screenshot: the service may first send a 400 px placeholder, so retry
+    const img = new Image();
+    const src = 'https://s.wordpress.com/mshots/v1/' + encodeURIComponent(url) + '?w=480';
+    let tries = 0;
+    img.className = 'screen';
+    img.alt = '';
+    img.loading = 'lazy';
+    img.onload = () => {
+      if (img.naturalWidth !== 400) { img.classList.add('ok'); loaded = true; }
+      else if (tries < 6) setTimeout(() => img.src = src + '&r=' + tries, 3000 * ++tries);
+    };
+    img.onerror = () => img.remove();
+    img.src = src;
+    el.querySelector('.shot').append(img);
+
+    sec.querySelector('.cards').append(el);
+    sites.push({ el, sec, cat, fi, en, p: el.querySelector('p'), fields: [name, path, fi, en, cat, CATS[cat]].map(clean) });
+  }
+}
+setTimeout(() => $('note').hidden = loaded, 7000);
+
+function update() {
+  const q = clean($('q').value), t = UI[lang], used = new Set();
+  let shown = 0;
+  for (const s of sites) {
+    const match = (current === 'Kaikki' || s.cat === current) && s.fields.some(f => f.includes(q));
+    s.el.hidden = !match;
+    if (match) { shown++; used.add(s.sec); }
+  }
+  for (const h of heads) h.sec.hidden = !used.has(h.sec);
+  $('count').textContent = `${t.show} ${shown} ${shown === 1 ? t.one : t.many}`;
+  $('empty').hidden = shown > 0;
+  for (const b of $('cats').children) b.setAttribute('aria-pressed', b.dataset.cat === current);
+}
+function setLang(l) {
+  lang = l;
+  const t = UI[l], label = c => l === 'en' ? CATS[c] : c;
+  document.documentElement.lang = l;
+  document.title = t.title;
+  $('tag').textContent = t.tag.replace('{n}', sites.length);
+  $('q').placeholder = t.ph;
+  $('q').setAttribute('aria-label', t.search);
+  for (const id of ['rnd', 'note', 'empty', 'foot']) $(id).textContent = t[id];
+  for (const s of sites) s.p.textContent = s[l];
+  for (const h of heads) h.h.textContent = label(h.cat);
+  for (const b of $('cats').children) b.textContent = label(b.dataset.cat);
+  $('lang').value = l;
+  update();
+}
+const toTop = () => window.scrollTo(0, Math.min(window.scrollY, $('hero').offsetHeight));
+
+for (const cat of Object.keys(CATS)) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.dataset.cat = cat;
+  b.onclick = () => { current = cat; $('q').value = ''; update(); toTop(); };
+  $('cats').append(b);
+}
+$('q').addEventListener('input', () => { current = 'Kaikki'; update(); toTop(); });
+$('lang').addEventListener('change', () => { location.hash = $('lang').value; setLang($('lang').value); });
+$('rnd').addEventListener('click', () => {
+  const list = sites.filter(s => !s.el.hidden);
+  if (list.length) window.open(list[Math.floor(Math.random() * list.length)].el.href, '_blank', 'noopener');
+});
+document.addEventListener('keydown', e => {
+  if (e.key === '/' && document.activeElement !== $('q')) { e.preventDefault(); $('q').focus(); }
+  if (e.key === 'Escape') { $('q').value = ''; update(); }
+});
+$('grid').addEventListener('pointermove', e => {
+  const c = e.target.closest('.card');
+  if (!c || e.pointerType !== 'mouse') return;
+  const r = c.getBoundingClientRect();
+  c.style.setProperty('--ry', ((e.clientX - r.left) / r.width - .5) * 9 + 'deg');
+  c.style.setProperty('--rx', (.5 - (e.clientY - r.top) / r.height) * 9 + 'deg');
+});
+setLang(location.hash === '#fi' ? 'fi' : 'en');
+</script>
+</body>
+</html>
