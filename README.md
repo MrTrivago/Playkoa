@@ -1,2 +1,0 @@
-# Playkoa
-Site for sites
